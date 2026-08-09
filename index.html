@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kultura — TOP 16</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101216;
+    --surface:#191c22;
+    --surface2:#22262e;
+    --line:#31353d;
+    --amber:#BB2EFF;
+    --amber-dim:#512EFF;
+    --red:#e8402c;
+    --text:#f2f0ea;
+    --text-muted:#8b8f98;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    background-image:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0px, rgba(255,255,255,0.015) 2px, transparent 2px, transparent 14px);
+  }
+  .display{font-family:'Bebas Neue',sans-serif; letter-spacing:0.03em;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  button{font-family:inherit; cursor:pointer;}
+  .hidden{display:none !important;}
+
+  /* ---------- Top bar ---------- */
+  #topbar{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(180deg, rgba(16,18,22,0.97), rgba(16,18,22,0.88));
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;
+  }
+  #topbar-inner{max-width:920px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px;}
+  #brand{display:flex; align-items:center; gap:10px;}
+  #brand .flag{width:20px; height:20px; flex:none; background:
+      conic-gradient(var(--text) 90deg, var(--bg) 90deg 180deg, var(--text) 180deg 270deg, var(--bg) 270deg);
+      background-size:10px 10px; border-radius:3px; border:1px solid var(--line);}
+  #brand span{font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:0.06em;}
+  #round-status{font-size:12px; color:var(--text-muted); text-align:right;}
+  #round-status b{color:var(--amber); font-weight:600;}
+  #progress-track{max-width:920px; margin:10px auto 0; height:4px; background:var(--surface2); border-radius:4px; overflow:hidden;}
+  #progress-fill{height:100%; width:0%; background:var(--amber); transition:width .5s ease;}
+
+  main{max-width:920px; margin:0 auto; padding:32px 20px 80px;}
+
+  /* ---------- Setup screen ---------- */
+  #setup-hero{text-align:center; margin-bottom:28px;}
+  #setup-hero h1{font-size:52px; margin:0 0 6px; line-height:0.95;}
+  #setup-hero h1 .accent{color:var(--amber);}
+  #setup-hero p{color:var(--text-muted); font-size:15px; max-width:520px; margin:0 auto;}
+
+  #roster{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; margin-bottom:28px;}
+  .slot{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px; display:flex; gap:10px; align-items:center;}
+  .slot .num{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--bg); background:var(--amber); width:22px; height:22px; border-radius:5px; display:flex; align-items:center; justify-content:center; flex:none; font-weight:700;}
+  .slot .thumb{width:52px; height:52px; border-radius:8px; overflow:hidden; flex:none; background:var(--surface2); border:1px solid var(--line);}
+  .slot .thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .slot .fields{flex:1; min-width:0; display:flex; flex-direction:column; gap:6px;}
+  .slot input[type=text]{
+    width:100%; background:var(--surface2); border:1px solid var(--line); color:var(--text);
+    font-family:'Inter',sans-serif; font-size:13px; font-weight:500; padding:6px 8px; border-radius:6px;
+  }
+  .slot input[type=text]:focus{outline:none; border-color:var(--amber);}
+  .slot .link-row{display:flex; align-items:center; gap:8px;}
+  .slot .url-input{
+    flex:1; min-width:0; background:var(--surface2); border:1px solid var(--line); color:var(--text-muted);
+    font-family:'JetBrains Mono',monospace; font-size:11px; padding:5px 7px; border-radius:6px;
+  }
+  .slot .url-input:focus{outline:none; border-color:var(--amber); color:var(--text);}
+  .slot .url-input.bad{border-color:var(--red);}
+  .slot .upload-btn{
+    font-size:11px; color:var(--text-muted); background:none; border:none; padding:0; text-align:left;
+    text-decoration:underline; text-underline-offset:2px; white-space:nowrap; flex:none;
+  }
+  .slot .upload-btn:hover{color:var(--amber);}
+  .slot input[type=file]{display:none;}
+
+  #bulk-url-wrap{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 16px; margin-bottom:20px;
+  }
+  #bulk-url-wrap summary{cursor:pointer; font-size:13px; color:var(--text-muted); font-weight:600; list-style:none; display:flex; align-items:center; gap:8px;}
+  #bulk-url-wrap summary::-webkit-details-marker{display:none;}
+  #bulk-url-wrap summary::before{content:"▸"; color:var(--amber); transition:transform .15s;}
+  #bulk-url-wrap[open] summary::before{transform:rotate(90deg);}
+  #bulk-url-wrap p{font-size:12px; color:var(--text-muted); margin:10px 0;}
+  #bulk-url-textarea{
+    width:100%; min-height:120px; background:var(--surface2); border:1px solid var(--line); color:var(--text);
+    font-family:'JetBrains Mono',monospace; font-size:12px; padding:10px; border-radius:8px; resize:vertical;
+  }
+  #bulk-url-textarea:focus{outline:none; border-color:var(--amber);}
+  #bulk-apply-btn{margin-top:10px;}
+  #bulk-status{font-size:12px; color:var(--amber); margin-top:8px; min-height:16px;}
+
+  #setup-actions{display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:8px;}
+  .btn-primary{
+    background:var(--amber); color:#1a1400; border:none; font-weight:700; font-size:16px;
+    padding:14px 40px; border-radius:10px; display:inline-flex; align-items:center; gap:10px;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary:hover{background:#ffc31f; transform:translateY(-1px);}
+  .btn-primary:active{transform:translateY(0) scale(0.98);}
+  .btn-ghost{
+    background:none; color:var(--text-muted); border:1px solid var(--line); font-size:13px;
+    padding:9px 18px; border-radius:8px;
+  }
+  .btn-ghost:hover{color:var(--text); border-color:var(--text-muted);}
+
+  /* ---------- Lights screen ---------- */
+  #screen-lights{display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60vh; text-align:center;}
+  #lights-title{font-size:38px; color:var(--text-muted); margin-bottom:28px;}
+  #lights-row{display:flex; gap:16px; margin-bottom:22px;}
+  .light{width:34px; height:34px; border-radius:50%; background:var(--surface2); border:2px solid var(--line); transition:background .15s, box-shadow .15s;}
+  .light.on{background:var(--red); border-color:var(--red); box-shadow:0 0 22px rgba(232,64,44,0.65);}
+  #lights-caption{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-muted); letter-spacing:0.08em;}
+
+  /* ---------- Reveal screen ---------- */
+  #screen-reveal{text-align:center;}
+  #reveal-title{font-size:56px; margin:0 0 6px;}
+  #reveal-sub{color:var(--text-muted); font-size:14px; margin-bottom:26px;}
+  #reveal-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-bottom:30px;}
+  .reveal-card{background:var(--surface); border:1px solid var(--line); border-radius:10px; overflow:hidden; text-align:left;}
+  .reveal-card .thumb{width:100%; aspect-ratio:4/3; background:var(--surface2);}
+  .reveal-card .thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .reveal-card .name{font-size:12px; font-weight:600; padding:8px 10px; line-height:1.25;}
+
+  /* ---------- Battle screen ---------- */
+  #screen-battle{}
+  #battle-vs-wrap{position:relative; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); background:var(--surface);}
+  #battle-pair{display:flex; min-height:440px;}
+  .fighter{
+    flex:1 1 50%; position:relative; cursor:pointer; border:none; padding:0; margin:0;
+    background:var(--surface2); overflow:hidden; min-width:0;
+  }
+  .fighter img{width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; transition:transform .35s ease, filter .35s ease;}
+  .fighter:hover img{transform:scale(1.045);}
+  .fighter .scrim{position:absolute; inset:0; background:linear-gradient(0deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.05) 55%); }
+  .fighter .fname{
+    position:absolute; left:16px; right:16px; bottom:16px; z-index:3;
+    font-family:'Bebas Neue',sans-serif; font-size:clamp(22px,4vw,32px); line-height:1; color:var(--text);
+    text-shadow:0 2px 10px rgba(0,0,0,0.6);
+  }
+  .fighter .fnum{
+    position:absolute; top:14px; z-index:3; font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--text-muted); background:rgba(16,18,22,0.6); border:1px solid var(--line); padding:3px 8px; border-radius:5px;
+  }
+  .fighter.left .fnum{left:14px;}
+  .fighter.right .fnum{right:14px;}
+  .fighter.chosen img{filter:brightness(1.08);}
+  .fighter.rejected img{filter:grayscale(1) brightness(0.35);}
+  .fighter.rejected .fname{opacity:0.4;}
+
+  #vs-divider{
+    position:absolute; top:0; bottom:0; left:50%; width:52px; margin-left:-26px; z-index:5;
+    display:flex; align-items:center; justify-content:center; pointer-events:none;
+  }
+  #vs-divider::before{
+    content:""; position:absolute; inset:0;
+    background:repeating-conic-gradient(var(--bg) 0% 25%, var(--surface) 0% 50%) 50% / 14px 14px;
+    clip-path:polygon(38% 0, 62% 0, 62% 100%, 38% 100%);
+    opacity:0.9;
+  }
+  #vs-badge{
+    position:relative; z-index:2; width:44px; height:44px; border-radius:50%; background:var(--amber);
+    color:#1a1400; font-family:'Bebas Neue',sans-serif; font-size:16px; display:flex; align-items:center; justify-content:center;
+    border:3px solid var(--bg);
+  }
+  #battle-meta{display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:12px; color:var(--text-muted);}
+  #battle-hint{margin-top:6px; text-align:center; font-size:12px; color:var(--text-muted);}
+  #battle-hint kbd{background:var(--surface2); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-family:'JetBrains Mono',monospace; font-size:11px;}
+
+  /* checkered flash on choice */
+  .flash-wipe{
+    position:absolute; inset:0; z-index:6; pointer-events:none;
+    background:repeating-conic-gradient(var(--text) 0% 25%, transparent 0% 50%) 50% / 22px 22px;
+    opacity:0;
+  }
+  .flash-wipe.play{animation:wipe .5s ease forwards;}
+  @keyframes wipe{
+    0%{opacity:0; clip-path:inset(0 100% 0 0);}
+    35%{opacity:0.9; clip-path:inset(0 0 0 0);}
+    100%{opacity:0; clip-path:inset(0 0 0 100%);}
+  }
+
+  /* ---------- Winner screen ---------- */
+  #screen-winner{text-align:center; padding-top:10px; position:relative;}
+  #winner-eyebrow{font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:0.18em; color:var(--amber); margin-bottom:8px;}
+  #winner-title{font-size:64px; margin:0 0 22px; line-height:0.95;}
+  #winner-photo-wrap{
+    width:min(520px,90%); aspect-ratio:16/10; margin:0 auto 18px; border-radius:var(--radius);
+    overflow:hidden; border:2px solid var(--amber); position:relative;
+    box-shadow:0 0 0 6px rgba(245,180,0,0.12);
+  }
+  #winner-photo-wrap img{width:100%; height:100%; object-fit:cover; display:block;}
+  #winner-name{font-size:40px; margin:0 0 32px;}
+  #confetti-layer{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
+  .confetti{position:absolute; top:-20px; width:10px; height:10px;}
+  .confetti.c1{background:var(--amber);}
+  .confetti.c2{background:var(--red);}
+  .confetti.c3{background:var(--text);}
+  @keyframes fall{
+    to{transform:translateY(115vh) rotate(540deg); opacity:0.2;}
+  }
+
+  footer{text-align:center; color:var(--text-muted); font-size:11px; padding:20px; opacity:0.6;}
+
+  @media (max-width:640px){
+    #battle-pair{min-height:300px; flex-direction:column;}
+    .fighter{flex:1 1 50%;}
+    #vs-divider{top:50%; left:0; right:0; bottom:auto; width:auto; height:52px; margin-left:0; margin-top:-26px;}
+    #vs-divider::before{clip-path:polygon(0 38%, 100% 38%, 100% 62%, 0 62%);}
+    #setup-hero h1{font-size:38px;}
+    #winner-title{font-size:44px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="topbar-inner">
+      <div id="brand"><div class="flag"></div><span><img src="svg.svg"></span></div>
+    <div id="round-status"></div>
+  </div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+</div>
+
+<main>
+
+  <section id="screen-setup">
+    <div id="setup-hero">
+      <h1>ТУРНИР <span class="accent">16</span> МАШИН</h1>
+      <p>Отредактируй участников и фото ниже — или сразу жми «Начать турнир» с готовым составом. Каждый раунд: две тачки, один победитель.</p>
+    </div>
+    <details id="bulk-url-wrap">
+      <summary>Вставить все ссылки на фото разом</summary>
+      <p>Вставь до 16 ссылок построчно (одна строка = одна машина, по порядку 1→16). Пустые строки пропускаются.</p>
+      <textarea id="bulk-url-textarea" placeholder="https://example.com/car1.jpg&#10;https://example.com/car2.jpg&#10;..."></textarea>
+      <br>
+      <button class="btn-ghost" id="bulk-apply-btn">Разложить по машинам</button>
+      <div id="bulk-status"></div>
+    </details>
+    <div id="roster"></div>
+    <div id="setup-actions">
+      <button class="btn-primary" id="start-btn">🏁 Начать турнир</button>
+      <button class="btn-ghost" id="reset-btn">Сбросить состав к стандартному</button>
+    </div>
+  </section>
+
+  <section id="screen-lights" class="hidden">
+    <div id="lights-title" class="display"></div>
+    <div id="lights-row">
+      <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+    </div>
+    <div id="lights-caption">СВЕТ ГАСНЕТ — СТАРТ</div>
+  </section>
+
+  <section id="screen-reveal" class="hidden">
+    <h2 id="reveal-title" class="display"></h2>
+    <p id="reveal-sub"></p>
+    <div id="reveal-grid"></div>
+    <button class="btn-primary" id="reveal-continue">Поехали!</button>
+  </section>
+
+  <section id="screen-battle" class="hidden">
+    <div id="battle-vs-wrap">
+      <div id="battle-pair">
+        <button class="fighter left" id="fighter-a">
+          <img id="fighter-a-img" src="" alt="">
+          <div class="scrim"></div>
+          <div class="fnum">01</div>
+          <div class="fname" id="fighter-a-name"></div>
+          <div class="flash-wipe" id="flash-a"></div>
+        </button>
+        <button class="fighter right" id="fighter-b">
+          <img id="fighter-b-img" src="" alt="">
+          <div class="scrim"></div>
+          <div class="fnum">02</div>
+          <div class="fname" id="fighter-b-name"></div>
+          <div class="flash-wipe" id="flash-b"></div>
+        </button>
+      </div>
+      <div id="vs-divider"><div id="vs-badge">VS</div></div>
+    </div>
+    <div id="battle-meta">
+      <span id="battle-round-label" class="mono"></span>
+      <span id="battle-match-label" class="mono"></span>
+    </div>
+  </section>
+
+  <section id="screen-winner" class="hidden">
+    <div id="confetti-layer"></div>
+    <div id="winner-eyebrow">ПОБЕДИТЕЛЬ ТУРНИРА</div>
+    <h2 id="winner-title" class="display">🏆 ЧЕМПИОН</h2>
+    <div id="winner-photo-wrap"><img id="winner-photo" src="" alt=""></div>
+    <div id="winner-name" class="display"></div>
+  </section>
+
+</main>
+
+<footer>kultura.md</footer>
+
+<script>
+/* ---------------- Data ---------------- */
+const DEFAULT_NAMES = [
+  "Supra Orange","Lancer Evolution","Cresta","BMW E38",
+  "BMW M3 F80 Osoianu","BMW M440I","Civic Coupe","E36 Coupe",
+  "Golf 2 GTI","Golf 3 GTI","Shelby GT350","Skyline C110",
+  "Lexus GS430","Mazda MX-5","Skyline R34","Supra Red"
+];
+const TINTS = ["#F5B400","#E8402C","#3E7CB1","#4C9F70","#8A5CF6","#D6544B","#2F9E8F","#C77DFF"];
+
+function carPlaceholderSVG(colorHex, index){
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+      <defs>
+        <linearGradient id="g${index}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${colorHex}" stop-opacity="0.9"/>
+          <stop offset="1" stop-color="#101216" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="260" fill="url(#g${index})"/>
+      <g opacity="0.08">
+        <path d="M-20,260 L60,180 M20,260 L120,160 M80,260 L200,140 M160,260 L320,80 M260,260 L420,120" stroke="#ffffff" stroke-width="10"/>
+      </g>
+      <g transform="translate(20,60)">
+        <rect x="40" y="90" width="290" height="58" rx="26" fill="#0f1013" opacity="0.88"/>
+        <polygon points="105,90 145,42 225,42 265,90" fill="#0f1013" opacity="0.88"/>
+        <polygon points="118,86 150,52 205,52 215,86" fill="${colorHex}" opacity="0.55"/>
+        <circle cx="95" cy="150" r="30" fill="#050607"/>
+        <circle cx="95" cy="150" r="12" fill="#3a3d43"/>
+        <circle cx="265" cy="150" r="30" fill="#050607"/>
+        <circle cx="265" cy="150" r="12" fill="#3a3d43"/>
+        <circle cx="322" cy="118" r="6" fill="#fff8dc"/>
+        <rect x="40" y="120" width="16" height="8" rx="2" fill="${colorHex}"/>
+      </g>
+      <text x="20" y="245" font-family="monospace" font-size="20" fill="#ffffff" opacity="0.18">#${String(index+1).padStart(2,"0")}</text>
+    </svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+
+function makeDefaultCars(){
+  return DEFAULT_NAMES.map((name,i)=>({
+    id:"c"+i,
+    name,
+    image: carPlaceholderSVG(TINTS[i % TINTS.length], i)
+  }));
+}
+
+let cars = makeDefaultCars();
+
+/* ---------------- Setup screen ---------------- */
+const rosterEl = document.getElementById('roster');
+
+function renderRoster(){
+  rosterEl.innerHTML = "";
+  cars.forEach((car, idx)=>{
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.innerHTML = `
+      <div class="num">${idx+1}</div>
+      <div class="thumb"><img src="${car.image}" alt="" onerror="flagBadThumb(${idx})"></div>
+      <div class="fields">
+        <input type="text" value="${escapeHtml(car.name)}" maxlength="28" data-idx="${idx}" class="name-input">
+        <div class="link-row">
+          <input type="text" placeholder="ссылка на фото (https://...)" value="${car.isUrl ? escapeHtml(car.image) : ''}" data-idx="${idx}" class="url-input">
+          <label class="upload-btn">Файл
+            <input type="file" accept="image/*" data-idx="${idx}" class="file-input">
+          </label>
+        </div>
+      </div>
+    `;
+    rosterEl.appendChild(slot);
+  });
+
+  rosterEl.querySelectorAll('.name-input').forEach(inp=>{
+    inp.addEventListener('input', e=>{
+      cars[+e.target.dataset.idx].name = e.target.value || "Без названия";
+    });
+  });
+  rosterEl.querySelectorAll('.file-input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ev=>{
+        const i = +e.target.dataset.idx;
+        cars[i].image = ev.target.result;
+        cars[i].isUrl = false;
+        renderRoster();
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  rosterEl.querySelectorAll('.url-input').forEach(inp=>{
+    let debounceId;
+    inp.addEventListener('input', e=>{
+      clearTimeout(debounceId);
+      const i = +e.target.dataset.idx;
+      const val = e.target.value.trim();
+      debounceId = setTimeout(()=>applyUrlToCar(i, val, e.target), 350);
+    });
+  });
+}
+
+function flagBadThumb(i){
+  const slot = rosterEl.children[i];
+  if(!slot) return;
+  const urlInput = slot.querySelector('.url-input');
+  if(urlInput && urlInput.value.trim()) urlInput.classList.add('bad');
+}
+
+function applyUrlToCar(i, url, inputEl){
+  const slot = inputEl.closest('.slot');
+  const thumbImg = slot.querySelector('.thumb img');
+  if(!url){
+    cars[i].isUrl = false;
+    cars[i].image = carPlaceholderSVG(TINTS[i % TINTS.length], i);
+    thumbImg.src = cars[i].image;
+    inputEl.classList.remove('bad');
+    return;
+  }
+  const tester = new Image();
+  tester.onload = ()=>{
+    cars[i].image = url;
+    cars[i].isUrl = true;
+    thumbImg.src = url;
+    inputEl.classList.remove('bad');
+  };
+  tester.onerror = ()=>{
+    inputEl.classList.add('bad');
+  };
+  tester.src = url;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+renderRoster();
+
+document.getElementById('reset-btn').addEventListener('click', ()=>{
+  cars = makeDefaultCars();
+  renderRoster();
+});
+
+document.getElementById('bulk-apply-btn').addEventListener('click', ()=>{
+  const textarea = document.getElementById('bulk-url-textarea');
+  const statusEl = document.getElementById('bulk-status');
+  const lines = textarea.value.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,16);
+  if(lines.length === 0){
+    statusEl.textContent = "Вставь хотя бы одну ссылку.";
+    return;
+  }
+  lines.forEach((url,i)=>{
+    cars[i].image = url;
+    cars[i].isUrl = true;
+  });
+  renderRoster();
+  statusEl.textContent = `Готово: применено ${lines.length} из 16. Проверь превью — битые ссылки подсветятся красным.`;
+});
+
+/* ---------------- Screens ---------------- */
+const screens = {
+  setup: document.getElementById('screen-setup'),
+  lights: document.getElementById('screen-lights'),
+  reveal: document.getElementById('screen-reveal'),
+  battle: document.getElementById('screen-battle'),
+  winner: document.getElementById('screen-winner'),
+};
+function showScreen(name){
+  Object.values(screens).forEach(s=>s.classList.add('hidden'));
+  screens[name].classList.remove('hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+const roundStatusEl = document.getElementById('round-status');
+const progressFillEl = document.getElementById('progress-fill');
+function setTopbar(text, doneMatches, totalMatches){
+  roundStatusEl.innerHTML = text;
+  const pct = totalMatches ? Math.min(100, (doneMatches/totalMatches)*100) : 0;
+  progressFillEl.style.width = pct + "%";
+}
+
+/* ---------------- Tournament state ---------------- */
+let tournament = null;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function roundTitle(count){
+  if(count === 16) return "ТОП-16";
+  if(count === 8) return "ТОП-8";
+  if(count === 4) return "ТОП-4";
+  if(count === 2) return "ФИНАЛ";
+  return "РАУНД";
+}
+function roundTitleNext(count){
+  if(count === 8) return "ТОП-8";
+  if(count === 4) return "ТОП-4";
+  if(count === 2) return "ФИНАЛ";
+  if(count === 1) return "ПОБЕДИТЕЛЬ";
+  return "СЛЕДУЮЩИЙ РАУНД";
+}
+
+document.getElementById('start-btn').addEventListener('click', ()=>{
+  const total = 16;
+  const totalMatches = total - 1; // 15
+  tournament = {
+    order: shuffle(cars),
+    roundList: null,
+    nextRoundWinners: [],
+    matchIndex: 0,
+    matchesDone: 0,
+    totalMatches
+  };
+  tournament.roundList = tournament.order;
+  startRoundIntro(tournament.roundList, roundTitle(tournament.roundList.length), true);
+});
+
+/* ---------------- Lights intro ---------------- */
+const lightsTitleEl = document.getElementById('lights-title');
+const lightEls = document.querySelectorAll('.light');
+
+function startRoundIntro(list, title, isFirst){
+  showScreen('lights');
+  lightsTitleEl.textContent = isFirst ? "СТАРТОВАЯ РЕШЁТКА" : title + " — СЛЕДУЮЩИЙ РАУНД";
+  lightEls.forEach(l=>l.classList.remove('on'));
+  setTopbar(`<b>${title}</b> · подготовка`, tournament.matchesDone, tournament.totalMatches);
+
+  let i = 0;
+  const seq = setInterval(()=>{
+    if(i < lightEls.length){
+      lightEls[i].classList.add('on');
+      i++;
+    } else {
+      clearInterval(seq);
+      setTimeout(()=>{
+        lightEls.forEach(l=>l.classList.remove('on'));
+        showRoundReveal(list, title);
+      }, 420);
+    }
+  }, 260);
+}
+
+/* ---------------- Round reveal ---------------- */
+const revealTitleEl = document.getElementById('reveal-title');
+const revealSubEl = document.getElementById('reveal-sub');
+const revealGridEl = document.getElementById('reveal-grid');
+const revealContinueBtn = document.getElementById('reveal-continue');
+
+function showRoundReveal(list, title){
+  showScreen('reveal');
+  revealTitleEl.textContent = title;
+  revealSubEl.textContent = list.length === 2
+    ? "Два финалиста. Один титул."
+    : `${list.length} участников выходят на трассу. ${list.length/2} пар — ${list.length/2} победителей.`;
+  revealGridEl.innerHTML = list.map(c=>`
+    <div class="reveal-card">
+      <div class="thumb"><img src="${c.image}" alt=""></div>
+      <div class="name">${escapeHtml(c.name)}</div>
+    </div>
+  `).join('');
+
+  revealContinueBtn.onclick = ()=>{
+    tournament.roundList = list;
+    tournament.nextRoundWinners = [];
+    tournament.matchIndex = 0;
+    tournament.currentRoundTitle = title;
+    showBattle();
+  };
+}
+
+/* ---------------- Battle ---------------- */
+const fighterA = document.getElementById('fighter-a');
+const fighterB = document.getElementById('fighter-b');
+const fighterAImg = document.getElementById('fighter-a-img');
+const fighterBImg = document.getElementById('fighter-b-img');
+const fighterAName = document.getElementById('fighter-a-name');
+const fighterBName = document.getElementById('fighter-b-name');
+const flashA = document.getElementById('flash-a');
+const flashB = document.getElementById('flash-b');
+const battleRoundLabel = document.getElementById('battle-round-label');
+const battleMatchLabel = document.getElementById('battle-match-label');
+
+let choosing = false;
+
+function showBattle(){
+  const list = tournament.roundList;
+  const totalPairs = list.length / 2;
+  const idx = tournament.matchIndex;
+  const a = list[idx*2];
+  const b = list[idx*2+1];
+
+  fighterAImg.src = a.image; fighterAImg.alt = a.name;
+  fighterBImg.src = b.image; fighterBImg.alt = b.name;
+  fighterAName.textContent = a.name;
+  fighterBName.textContent = b.name;
+  [fighterA, fighterB].forEach(f=>f.classList.remove('chosen','rejected'));
+
+  battleRoundLabel.textContent = tournament.currentRoundTitle;
+  battleMatchLabel.textContent = `МАТЧ ${idx+1} ИЗ ${totalPairs}`;
+  setTopbar(`<b>${tournament.currentRoundTitle}</b> · матч ${idx+1} из ${totalPairs}`, tournament.matchesDone, tournament.totalMatches);
+
+  choosing = false;
+  showScreen('battle');
+}
+
+function pickWinner(which){
+  if(choosing) return;
+  choosing = true;
+  const list = tournament.roundList;
+  const idx = tournament.matchIndex;
+  const a = list[idx*2];
+  const b = list[idx*2+1];
+  const winner = which === 'a' ? a : b;
+
+  fighterA.classList.add(which === 'a' ? 'chosen' : 'rejected');
+  fighterB.classList.add(which === 'b' ? 'chosen' : 'rejected');
+  const flash = which === 'a' ? flashA : flashB;
+  flash.classList.remove('play'); void flash.offsetWidth; flash.classList.add('play');
+
+  tournament.nextRoundWinners.push(winner);
+  tournament.matchesDone++;
+
+  setTimeout(()=>{
+    tournament.matchIndex++;
+    const totalPairs = list.length / 2;
+    if(tournament.matchIndex < totalPairs){
+      showBattle();
+    } else {
+      const nextList = tournament.nextRoundWinners;
+      if(nextList.length === 1){
+        showWinner(nextList[0]);
+      } else {
+        startRoundIntro(nextList, roundTitle(nextList.length), false);
+      }
+    }
+  }, 620);
+}
+
+fighterA.addEventListener('click', ()=>pickWinner('a'));
+fighterB.addEventListener('click', ()=>pickWinner('b'));
+document.addEventListener('keydown', e=>{
+  if(screens.battle.classList.contains('hidden')) return;
+  if(e.key === 'ArrowLeft') pickWinner('a');
+  if(e.key === 'ArrowRight') pickWinner('b');
+});
+
+/* ---------------- Winner ---------------- */
+const winnerPhoto = document.getElementById('winner-photo');
+const winnerNameEl = document.getElementById('winner-name');
+const confettiLayer = document.getElementById('confetti-layer');
+
+function showWinner(car){
+  winnerPhoto.src = car.image;
+  winnerPhoto.alt = car.name;
+  winnerNameEl.textContent = car.name;
+  setTopbar(`<b>ФИНИШ</b> · чемпион определён`, tournament.totalMatches, tournament.totalMatches);
+  spawnConfetti();
+  showScreen('winner');
+}
+
+function spawnConfetti(){
+  confettiLayer.innerHTML = "";
+  const classes = ['c1','c2','c3'];
+  for(let i=0;i<70;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti ' + classes[i % classes.length];
+    el.style.left = Math.random()*100 + '%';
+    el.style.width = el.style.height = (6 + Math.random()*6) + 'px';
+    const duration = 2.2 + Math.random()*2;
+    const delay = Math.random()*1.2;
+    el.style.animation = `fall ${duration}s linear ${delay}s forwards`;
+    confettiLayer.appendChild(el);
+  }
+}
+
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  tournament = null;
+  setTopbar("", 0, 0);
+  showScreen('setup');
+});
+</script>
+</body>
+</html>
